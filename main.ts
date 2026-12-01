@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const line =
@@ -7,3 +7,8 @@ const line =
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), line, "utf8");
+
+// Finisher guard: the entry must be written exactly once, byte for byte.
+if (readFileSync(join(outDir, "entry.txt"), "utf8") !== line) {
+  throw new Error("entry.txt does not match the one-line apology");
+}
